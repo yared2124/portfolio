@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import type { TechCategory, TechItem } from '../data/portfolioData'
 import { TechIcon } from './TechIcons'
 
@@ -7,7 +7,23 @@ interface TechStackProps {
 }
 
 export const TechStack: React.FC<TechStackProps> = ({ categories }) => {
-  const [activeTab, setActiveTab] = useState<string>('all')
+  const [activeTab, setActiveTab] = useState<string>(() => {
+    if (typeof window !== 'undefined' && window.innerWidth <= 768 && categories.length > 0) {
+      return categories[0].id
+    }
+    return 'all'
+  })
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth <= 768 && activeTab === 'all' && categories.length > 0) {
+        setActiveTab(categories[0].id)
+      }
+    }
+    handleResize()
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [categories, activeTab])
 
   const allItems: TechItem[] = useMemo(
     () => categories.flatMap((cat) => cat.items),
@@ -37,7 +53,7 @@ export const TechStack: React.FC<TechStackProps> = ({ categories }) => {
             type="button"
             role="tab"
             aria-selected={activeTab === 'all'}
-            className={`stack-tab ${activeTab === 'all' ? 'is-active' : ''}`}
+            className={`stack-tab stack-tab--all ${activeTab === 'all' ? 'is-active' : ''}`}
             onClick={() => setActiveTab('all')}
           >
             <span>All</span>

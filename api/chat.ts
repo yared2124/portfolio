@@ -21,7 +21,7 @@ CORE PROFILE:
 TECH STACK:
 - Backend: Node.js, Express.js, NestJS, Java, Python, Fastify.
 - Databases & Caching: PostgreSQL, Redis, MySQL, MongoDB, Prisma ORM.
-- AI & LLM Systems: Gemini API, ChromaDB vector databases, RAG (Retrieval-Augmented Generation) pipelines, Prompt Engineering.
+- AI & LLM Systems: Grok/xAI, Gemini API, ChromaDB vector databases, RAG (Retrieval-Augmented Generation) pipelines, Prompt Engineering.
 - Frontend & Mobile: React, Next.js, TypeScript, Tailwind CSS, Flutter, React Native.
 - DevOps & Tools: Docker, Linux (Arch/Ubuntu), GitHub Actions CI/CD, Git, Postman, Vercel.
 
@@ -40,6 +40,123 @@ STRICT GROUNDING & BEHAVIOR RULES:
 4. NO HALLUCINATIONS: Never fabricate credentials, companies, or projects not in this profile.
 5. NO ASTERISKS OR RAW MARKDOWN: Do NOT output asterisks (* or **). Never write **project** or bullet points with *. Write natural, clean prose without any asterisk characters.
 `
+
+const FALLBACK_REPLY =
+  "I'm here to answer any questions about my backend architecture, AI tools, or project builds."
+
+interface OpenAICompatResponse {
+  choices?: Array<{
+    message?: {
+      content?: string
+    }
+  }>
+}
+
+interface GeminiResponse {
+  candidates?: Array<{
+    content?: {
+      parts?: Array<{ text?: string }>
+    }
+  }>
+}
+
+function cleanReply(text?: string): string {
+  const raw = text?.trim() || FALLBACK_REPLY
+  return raw.replace(/\*/g, '').replace(/ {2,}/g, ' ')
+}
+
+async function callOpenAICompatible(
+  endpoint: string,
+  apiKey: string,
+  model: string,
+  userMessage: string
+): Promise<Response> {
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model,
+      messages: [
+        { role: 'system', content: SYSTEM_PROMPT },
+        { role: 'user', content: userMessage },
+      ],
+      temperature: 0.2,
+      max_tokens: 350,
+    }),
+  })
+
+  if (!response.ok) {
+    const errData = await response.text()
+    return new Response(
+      JSON.stringify({ error: 'Upstream AI API Error', details: errData }),
+      {
+        status: response.status,
+        headers: { 'Content-Type': 'application/json' },
+      }
+    )
+  }
+
+  const data = (await response.json()) as OpenAICompatResponse
+  const reply = cleanReply(data?.choices?.[0]?.message?.content)
+
+  return new Response(JSON.stringify({ reply }), {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store',
+    },
+  })
+}
+
+async function callGemini(apiKey: string, userMessage: string): Promise<Response> {
+  const response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [
+          {
+            role: 'user',
+            parts: [{ text: userMessage }],
+          },
+        ],
+        systemInstruction: {
+          parts: [{ text: SYSTEM_PROMPT }],
+        },
+        generationConfig: {
+          temperature: 0.2,
+          maxOutputTokens: 350,
+        },
+      }),
+    }
+  )
+
+  if (!response.ok) {
+    const errData = await response.text()
+    return new Response(
+      JSON.stringify({ error: 'Gemini API Error', details: errData }),
+      {
+        status: response.status,
+        headers: { 'Content-Type': 'application/json' },
+      }
+    )
+  }
+
+  const data = (await response.json()) as GeminiResponse
+  const reply = cleanReply(data?.candidates?.[0]?.content?.parts?.[0]?.text)
+
+  return new Response(JSON.stringify({ reply }), {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store',
+    },
+  })
+}
 
 export default async function handler(req: Request): Promise<Response> {
   if (req.method !== 'POST') {
@@ -60,79 +177,54 @@ export default async function handler(req: Request): Promise<Response> {
       })
     }
 
-    const apiKey = process.env.GEMINI_API_KEY
-    if (!apiKey) {
-      return new Response(
-        JSON.stringify({
-          error: 'MISSING_API_KEY',
-          message: 'GEMINI_API_KEY environment variable is not configured on Vercel.',
-        }),
-        {
-          status: 503,
-          headers: { 'Content-Type': 'application/json' },
-        }
+    const xaiOrGrokKey = process.env.XAI_API_KEY || process.env.GROK_API_KEY
+    const groqKey =
+      process.env.GROQ_API_KEY ||
+      (xaiOrGrokKey?.startsWith('gsk_') ? xaiOrGrokKey : undefined)
+    const geminiKey = process.env.GEMINI_API_KEY
+
+    // 1. Prefer Groq if GROQ_API_KEY (or a gsk_ key in GROK_API_KEY) is provided
+    if (groqKey) {
+      const model = process.env.GROQ_MODEL || 'llama-3.3-70b-versatile'
+      return await callOpenAICompatible(
+        'https://api.groq.com/openai/v1/chat/completions',
+        groqKey,
+        model,
+        trimmed
       )
     }
 
-    // Call Google Gemini API
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
+    // 2. Otherwise use xAI Grok if XAI_API_KEY or GROK_API_KEY is configured
+    if (xaiOrGrokKey) {
+      const model = process.env.XAI_MODEL || process.env.GROK_MODEL || 'grok-3-mini'
+      return await callOpenAICompatible(
+        'https://api.x.ai/v1/chat/completions',
+        xaiOrGrokKey,
+        model,
+        trimmed
+      )
+    }
+
+    // 3. Fallback to Gemini if GEMINI_API_KEY is configured
+    if (geminiKey) {
+      return await callGemini(geminiKey, trimmed)
+    }
+
+    return new Response(
+      JSON.stringify({
+        error: 'MISSING_API_KEY',
+        message:
+          'Configure XAI_API_KEY / GROK_API_KEY (or GROQ_API_KEY / GEMINI_API_KEY) in Vercel Environment Variables.',
+      }),
       {
-        method: 'POST',
+        status: 503,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [
-            {
-              role: 'user',
-              parts: [{ text: trimmed }],
-            },
-          ],
-          systemInstruction: {
-            parts: [{ text: SYSTEM_PROMPT }],
-          },
-          generationConfig: {
-            temperature: 0.2,
-            maxOutputTokens: 350,
-          },
-        }),
       }
     )
-
-    if (!response.ok) {
-      const errData = await response.text()
-      return new Response(
-        JSON.stringify({ error: 'Gemini API Error', details: errData }),
-        {
-          status: response.status,
-          headers: { 'Content-Type': 'application/json' },
-        }
-      )
-    }
-
-    const data = (await response.json()) as {
-      candidates?: Array<{
-        content?: {
-          parts?: Array<{ text?: string }>
-        }
-      }>
-    }
-
-    const rawReply =
-      data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ||
-      "I'm here to answer any questions about my backend architecture, AI tools, or project builds."
-    const reply = rawReply.replace(/\*/g, '').replace(/ {2,}/g, ' ')
-
-    return new Response(JSON.stringify({ reply }), {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': 'no-store',
-      },
-    })
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Unknown error'
+    const errMessage = err instanceof Error ? err.message : 'Unknown error'
     return new Response(
-      JSON.stringify({ error: 'Server error', message }),
+      JSON.stringify({ error: 'Server error', message: errMessage }),
       {
         status: 500,
         headers: { 'Content-Type': 'application/json' },

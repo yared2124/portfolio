@@ -1,7 +1,18 @@
+export type ScenePreset =
+  | 'neural-core'
+  | 'orbital-ring'
+  | 'monolith-hall'
+  | 'slit-matrix'
+  | 'radar-void'
+
 export interface Project {
   number: string
+  year: string
   title: string
   type: string
+  pipCaption: string
+  scenePreset: ScenePreset
+  accentColor: string
   timeline?: string
   status?: string
   description: string
@@ -247,8 +258,12 @@ export const portfolioData: PortfolioData = {
   projects: [
     {
       number: "01",
+      year: "2026",
       title: "VideoTrust AI",
       type: "AI EXTENSION & ENGINE",
+      pipCaption: "CHROME EXT + MCP SERVER",
+      scenePreset: "neural-core",
+      accentColor: "#2de2c2",
       description: "A Chrome extension and backend built to call out YouTube clickbait and fake engagement. It scans transcripts and community discussions in under two seconds so you know if a video is actually worth watching.",
       extendedDescription: [
         "Lightning-fast analysis: Pulls the video transcript, metadata, and hundreds of comments in under two seconds without hitting YouTube quota limits.",
@@ -264,8 +279,12 @@ export const portfolioData: PortfolioData = {
     },
     {
       number: "02",
+      year: "2026",
       title: "Backend Engineer Hub",
       type: "SYSTEMS & OPEN LEARNING",
+      pipCaption: "93 BLUEPRINTS · VERCEL",
+      scenePreset: "orbital-ring",
+      accentColor: "#4f8cff",
       description: "An open-access roadmap and interactive platform built to help engineers move past toy CRUD apps to architecting resilient, high-throughput distributed systems.",
       extendedDescription: [
         "7 Mastery Phases & 31 Deep-Dives: Progresses from CPU/RAM latency and raw TCP/IP sockets to distributed locks, transactional outboxes, and multi-region databases.",
@@ -281,8 +300,12 @@ export const portfolioData: PortfolioData = {
     },
     {
       number: "03",
+      year: "2026",
       title: "Church Management ERP",
       type: "ENTERPRISE SYSTEM & PLATFORM",
+      pipCaption: "BIRHANE GENET · IN PROGRESS",
+      scenePreset: "monolith-hall",
+      accentColor: "#d9c8a9",
       timeline: "Aug 2026 – Present",
       status: "In Progress",
       description: "An ongoing Church Management ERP platform engineered for Birhane Genet Beata Lemaryam (started August 2026, currently under active development) to streamline parish administration, membership records, sacraments, property rentals, and church finances.",
@@ -300,8 +323,12 @@ export const portfolioData: PortfolioData = {
     },
     {
       number: "04",
+      year: "2025",
       title: "AI-Native Prompt Architect",
       type: "AI PROMPT ENGINE & TOOL",
+      pipCaption: "10 MODEL COMPILERS · VERCEL",
+      scenePreset: "slit-matrix",
+      accentColor: "#e63946",
       description: "An AI-native prompt engineering platform that transforms casual, ambiguous input into optimized, model-specific prompts tailored for Claude, ChatGPT, Gemini, and DeepSeek under real constraints.",
       extendedDescription: [
         "10 Foundation Model Compilers: Compiles prompts adhering to model-specific idioms—Claude semantic XML tags, OpenAI strict JSON schemas, DeepSeek mathematical logic, and Gemini multi-turn reasoning.",
@@ -311,14 +338,18 @@ export const portfolioData: PortfolioData = {
         "Zero-Friction Local Library: Save, organize, export (JSON), and copy engineered prompts directly in the browser with zero server database overhead.",
       ],
       tags: ["Next.js", "TypeScript", "Tailwind CSS", "Gemini API", "Prompt Engineering", "Jest"],
-      imageUrl: "/prompt-helper.png",
+      imageUrl: "/prompt-helper.jpg",
       liveUrl: "https://prompt-helper-sable.vercel.app/",
       githubUrl: "https://github.com/yared2124/Prompt-helper",
     },
     {
       number: "05",
+      year: "2025",
       title: "Channel Vigil Bot",
       type: "TELEGRAM BOT & TELEMETRY",
+      pipCaption: "LIVE @MY_CHANNEL_VIGIL_BOT",
+      scenePreset: "radar-void",
+      accentColor: "#746bff",
       description: "An automated real-time Telegram audit and channel monitoring bot (@my_channel_vigil_bot) that delivers instant alerts and audit trails whenever members join or leave monitored channels.",
       extendedDescription: [
         "Instant Join & Leave Alerts: Dispatches immediate real-time notifications with user names, Telegram handles, unique user IDs, and UTC event timestamps.",

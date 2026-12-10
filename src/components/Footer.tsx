@@ -9,9 +9,11 @@ const CURRENT_YEAR = new Date().getFullYear()
 export const Footer: React.FC<FooterProps> = ({ name }) => {
   return (
     <footer className="site-footer">
-      <div className="shell footer-inner">
-        <span>© {CURRENT_YEAR} {name}. All rights reserved.</span>
-        <a href="#top">BACK TO TOP ↑</a>
+      <div className="container footer-inner">
+        <span>© {CURRENT_YEAR} {name}. Engineered with React, TypeScript &amp; Gemini.</span>
+        <a href="#top" className="footer-top-link">
+          Back to top ↑
+        </a>
       </div>
     </footer>
   )

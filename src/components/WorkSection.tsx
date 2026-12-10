@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import type { Project } from '../data/portfolioData'
 import { Icon } from './Icons'
@@ -7,161 +7,135 @@ interface WorkSectionProps {
   projects: Project[]
 }
 
-const ProjectVisual: React.FC<{
-  type?: Project['visualType']
-  title: string
-  imageUrl?: string
-}> = ({ type, title, imageUrl }) => {
-  if (imageUrl) {
-    return (
-      <div className="project-image-wrapper">
-        <img
-          src={imageUrl}
-          alt={title}
-          className="project-image-img"
-          loading="lazy"
-        />
-      </div>
-    )
-  }
-
-  switch (type) {
-    case 'neura':
-      return (
-        <div className="neura-art" aria-hidden="true">
-          <div className="orb orb-one" />
-          <div className="orb orb-two" />
-          <div className="neura-word">{title.toUpperCase()}</div>
-          <div className="scan-line" />
-        </div>
-      )
-
-    case 'form':
-      return (
-        <div className="form-art" aria-hidden="true">
-          <div className="chrome-shape" />
-          <span>FORM</span>
-          <i>02</i>
-        </div>
-      )
-
-    case 'synapse':
-      return (
-        <div className="synapse-art" aria-hidden="true">
-          <div className="synapse-ring ring-one" />
-          <div className="synapse-ring ring-two" />
-          <div className="synapse-core" />
-          <span className="synapse-label label-one">IDEATE</span>
-          <span className="synapse-label label-two">SYNTHESIZE</span>
-          <span className="synapse-label label-three">CREATE</span>
-        </div>
-      )
-
-    default:
-      return null
+function getPreviewHost(project: Project): string {
+  const url = project.liveUrl || project.githubUrl
+  if (!url) return project.title.toLowerCase().replace(/\s+/g, '-')
+  try {
+    const parsed = new URL(url)
+    return `${parsed.host}${parsed.pathname === '/' ? '' : parsed.pathname}`.slice(0, 44)
+  } catch {
+    return project.title.toLowerCase()
   }
 }
 
-export const WorkSection: React.FC<WorkSectionProps> = ({ projects }) => {
-  const [expandedProjects, setExpandedProjects] = React.useState<Record<string, boolean>>({})
+function getLiveActionLabel(liveUrl: string): string {
+  if (liveUrl.includes('linkedin')) return 'Watch Demo'
+  if (liveUrl.includes('t.me')) return 'Launch Bot'
+  return 'Live Demo'
+}
 
-  const toggleExpand = (title: string) => {
-    setExpandedProjects((prev) => ({
-      ...prev,
-      [title]: !prev[title],
-    }))
+export const WorkSection: React.FC<WorkSectionProps> = ({ projects }) => {
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({})
+
+  const toggleDetails = (title: string) => {
+    setExpanded((prev) => ({ ...prev, [title]: !prev[title] }))
   }
 
   return (
-    <section className="work-section shell" id="work">
-      <motion.div
-        className="section-heading"
-        initial={{ opacity: 0, y: 26 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "0px 0px -60px 0px" }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <span>01 / PROJECTS</span>
-        <p>Experiments in systems, autonomous intelligence, and human possibility.</p>
-      </motion.div>
+    <section className="section" id="work">
+      <div className="container">
+        <div className="section-header">
+          <div className="section-header-copy">
+            <span className="section-eyebrow">01 / SELECTED WORK</span>
+            <h2 className="section-title">Systems &amp; products built for real load.</h2>
+          </div>
+          <p className="section-subtitle">
+            Production backend engines, developer platforms, enterprise ERPs, and applied AI tools designed with clean architecture and measurable latency.
+          </p>
+        </div>
 
-      <div className="project-list">
-        {projects.map((project, index) => {
-          const isExpanded = Boolean(expandedProjects[project.title])
-          const isRev = index % 2 === 1
+        <div className="projects-stack">
+          {projects.map((project, index) => {
+            const isOpen = Boolean(expanded[project.title])
 
-          return (
-            <article
-              className={`project ${isRev ? 'project--rev' : ''}`}
-              key={project.title}
-            >
-              <motion.div
-                className="project-visual"
-                initial={{ opacity: 0, x: isRev ? 40 : -40 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, margin: "0px 0px -80px 0px" }}
-                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            return (
+              <motion.article
+                key={project.title}
+                className="project-card"
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '0px 0px -80px 0px' }}
+                transition={{ duration: 0.5, delay: Math.min(index * 0.05, 0.2), ease: [0.22, 1, 0.36, 1] }}
               >
-                <ProjectVisual
-                  type={project.visualType}
-                  title={project.title}
-                  imageUrl={project.imageUrl}
-                />
-              </motion.div>
+                {/* Crisp framed browser window with un-obscured screenshot */}
+                <div className="project-media-col">
+                  <div className="browser-frame">
+                    <div className="browser-chrome" aria-hidden="true">
+                      <div className="browser-dots">
+                        <span />
+                        <span />
+                        <span />
+                      </div>
+                      <span className="browser-url">{getPreviewHost(project)}</span>
+                    </div>
 
-              <motion.div
-                className="project-info"
-                initial={{ opacity: 0, x: isRev ? -40 : 40 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, margin: "0px 0px -80px 0px" }}
-                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
-              >
-                <span className="project-number">{project.number}</span>
+                    <div className="browser-viewport">
+                      {project.imageUrl ? (
+                        <img
+                          src={project.imageUrl}
+                          alt={`${project.title} interface preview`}
+                          loading={index === 0 ? 'eager' : 'lazy'}
+                        />
+                      ) : (
+                        <div className="browser-fallback">{project.number}</div>
+                      )}
+                    </div>
+                  </div>
+                </div>
 
-                <div className="project-details">
-                  <div className="project-meta-row">
-                    <span className="project-type">{project.type}</span>
-                    {project.timeline && (
-                      <span className="project-timeline">
-                        <span className="timeline-dot" aria-hidden="true" />
-                        {project.timeline}
+                {/* Structured engineering spec column */}
+                <div className="project-body-col">
+                  <div className="project-meta">
+                    <span className="project-num">{project.number}</span>
+                    <span className="meta-dot" aria-hidden="true">·</span>
+                    <span className="project-year">{project.year}</span>
+                    <span className="meta-dot" aria-hidden="true">·</span>
+                    <span className="project-category">{project.type}</span>
+                    {project.status && (
+                      <span className="project-status-badge">
+                        <span className="status-dot" aria-hidden="true" />
+                        {project.status}
                       </span>
                     )}
-                    {project.status && (
-                      <span className="project-status-pill">{project.status}</span>
-                    )}
                   </div>
-                  <h2>{project.title}</h2>
-                  <p>{project.description}</p>
+
+                  <h3 className="project-title">{project.title}</h3>
+                  <p className="project-desc">{project.description}</p>
+
+                  {project.timeline && (
+                    <p className="project-timeline-note">Timeline: {project.timeline}</p>
+                  )}
 
                   {project.extendedDescription && project.extendedDescription.length > 0 && (
-                    <div className="project-read-more-wrap">
+                    <div className="project-accordion">
                       <button
                         type="button"
-                        className={`project-read-more-btn ${isExpanded ? 'active' : ''}`}
-                        onClick={() => toggleExpand(project.title)}
-                        aria-expanded={isExpanded}
+                        className={`accordion-trigger ${isOpen ? 'is-open' : ''}`}
+                        onClick={() => toggleDetails(project.title)}
+                        aria-expanded={isOpen}
                       >
-                        <span className="read-more-icon">
-                          <Icon name={isExpanded ? 'close' : 'plus'} size={11} />
+                        <span>
+                          {isOpen ? 'Hide engineering highlights' : 'Architecture & highlights'}
                         </span>
-                        <span>{isExpanded ? 'READ LESS' : 'READ MORE DETAILS'}</span>
+                        <Icon name={isOpen ? 'close' : 'plus'} size={13} />
                       </button>
 
-                      <AnimatePresence>
-                        {isExpanded && (
+                      <AnimatePresence initial={false}>
+                        {isOpen && (
                           <motion.div
-                            className="project-extended-desc"
+                            className="accordion-content"
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: 'auto' }}
                             exit={{ opacity: 0, height: 0 }}
-                            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
                           >
-                            <ul>
-                              {project.extendedDescription.map((item, idx) => (
-                                <li key={idx}>
-                                  <span className="bullet-dash" aria-hidden="true">/</span>
-                                  <span>{item}</span>
+                            <ul className="highlights-list">
+                              {project.extendedDescription.map((point, i) => (
+                                <li key={i}>
+                                  <span className="highlight-idx">
+                                    {String(i + 1).padStart(2, '0')}
+                                  </span>
+                                  <span>{point}</span>
                                 </li>
                               ))}
                             </ul>
@@ -171,56 +145,44 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ projects }) => {
                     </div>
                   )}
 
-                  <div className="project-tags">
+                  <div className="tag-list">
                     {project.tags.map((tag) => (
-                      <span key={tag}>{tag}</span>
+                      <span key={tag} className="tag-chip">
+                        {tag}
+                      </span>
                     ))}
                   </div>
 
-                  <div className="project-actions">
+                  <div className="project-cta-row">
                     {project.liveUrl && (
                       <a
-                        className="project-link-btn"
                         href={project.liveUrl}
-                        target={project.liveUrl.startsWith('http') ? '_blank' : undefined}
-                        rel={project.liveUrl.startsWith('http') ? 'noreferrer' : undefined}
-                        aria-label={
-                          project.liveUrl.includes('linkedin')
-                            ? `Watch ${project.title} video demo on LinkedIn`
-                            : `Visit live ${project.title}`
-                        }
-                        title={
-                          project.liveUrl.includes('linkedin')
-                            ? 'Watch video demo on LinkedIn'
-                            : project.liveUrl.includes('t.me')
-                              ? 'Launch Telegram Bot (@my_channel_vigil_bot)'
-                              : project.liveUrl.startsWith('http')
-                                ? 'Visit live app'
-                                : `Explore ${project.title}`
-                        }
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn btn-primary btn-sm"
                       >
-                        <Icon name="arrow" size={20} />
+                        <span>{getLiveActionLabel(project.liveUrl)}</span>
+                        <Icon name="external" size={13} />
                       </a>
                     )}
 
                     {project.githubUrl && (
                       <a
-                        className="project-link-btn"
                         href={project.githubUrl}
                         target="_blank"
                         rel="noreferrer"
-                        aria-label={`View ${project.title} code on GitHub`}
-                        title="Source code"
+                        className="btn btn-secondary btn-sm"
                       >
-                        <Icon name="github" size={18} />
+                        <Icon name="github" size={14} />
+                        <span>Source Code</span>
                       </a>
                     )}
                   </div>
                 </div>
-              </motion.div>
-            </article>
-          )
-        })}
+              </motion.article>
+            )
+          })}
+        </div>
       </div>
     </section>
   )

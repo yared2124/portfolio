@@ -3,61 +3,63 @@ import { Icon } from './Icons'
 import { VisitorCounter } from './VisitorCounter'
 
 interface NavbarProps {
-  name?: string
-  initials?: string
-  location?: string
-  email?: string
+  name: string
+  initials: string
+  location: string
+  email: string
   isDark: boolean
   onToggleTheme: () => void
+  onOpenAi: () => void
   stats?: {
     counterKey?: string
     label?: string
   }
 }
 
+const NAV_LINKS = [
+  { href: '#work', label: 'Work' },
+  { href: '#stack', label: 'Stack' },
+  { href: '#about', label: 'About' },
+  { href: '#contact', label: 'Contact' },
+]
+
 export const Navbar: React.FC<NavbarProps> = ({
-  name = 'Yared Aregayehu',
-  location = 'Available for Remote work',
-  email = 'yaredbaby21@gmail.com',
+  name,
+  initials,
+  location,
+  email,
   isDark,
   onToggleTheme,
+  onOpenAi,
   stats,
 }) => {
-  const [scrolled, setScrolled] = useState<boolean>(false)
-  const [menuOpen, setMenuOpen] = useState<boolean>(false)
+  const [scrolled, setScrolled] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20)
-    }
-
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
+    const onScroll = () => setScrolled(window.scrollY > 12)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // Close menu on Escape key or on window resize to desktop
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setMenuOpen(false)
     }
-    const handleResize = () => {
-      if (window.innerWidth > 768) setMenuOpen(false)
+    const onResize = () => {
+      if (window.innerWidth > 820) setMenuOpen(false)
     }
-    window.addEventListener('keydown', handleKeyDown)
-    window.addEventListener('resize', handleResize)
+    window.addEventListener('keydown', onKeyDown)
+    window.addEventListener('resize', onResize)
     return () => {
-      window.removeEventListener('keydown', handleKeyDown)
-      window.removeEventListener('resize', handleResize)
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('resize', onResize)
     }
   }, [])
 
-  // Prevent background scrolling when mobile menu is open
   useEffect(() => {
-    if (menuOpen) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = ''
-    }
+    document.body.style.overflow = menuOpen ? 'hidden' : ''
     return () => {
       document.body.style.overflow = ''
     }
@@ -66,98 +68,91 @@ export const Navbar: React.FC<NavbarProps> = ({
   const closeMenu = () => setMenuOpen(false)
 
   return (
-    <>
-      <header className={`site-header ${scrolled ? 'scrolled' : ''} ${menuOpen ? 'menu-expanded' : ''}`}>
-        <nav className="nav shell" aria-label="Primary navigation">
-          <a className="brand" href="#top" aria-label={`${name} — Back to top`} onClick={closeMenu}>
-            <span className="brand-verified" title="Verified" aria-label="Verified profile">
-              <Icon name="verified" size={16} />
-            </span>
-            <span className="brand-name">{name}</span>
-          </a>
+    <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
+      <div className="container nav-inner">
+        <a href="#top" className="nav-brand" onClick={closeMenu}>
+          <span className="nav-monogram" aria-hidden="true">
+            {initials}
+          </span>
+          <span className="nav-brand-name">{name}</span>
+          <Icon name="verified" size={14} className="nav-verified" />
+        </a>
 
-          {/* Desktop Navigation Links */}
-          <div className="nav-links">
-            <a href="#work">Projects</a>
-            <a href="#skills">Skills</a>
-            <a href="#about">About</a>
-            <a href="#contact">Contact</a>
-          </div>
-
-          <div className="nav-actions">
-            <VisitorCounter counterKey={stats?.counterKey} label={stats?.label} />
-
-            <button
-              className="theme-toggle"
-              onClick={onToggleTheme}
-              aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-              title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-            >
-              <Icon name={isDark ? "sun" : "moon"} size={15} />
-            </button>
-
-            {/* Three small lines hamburger button */}
-            <button
-              className={`mobile-menu-btn ${menuOpen ? 'active' : ''}`}
-              onClick={() => setMenuOpen((prev) => !prev)}
-              aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-              aria-expanded={menuOpen}
-            >
-              <span className="hamburger-line line-1" />
-              <span className="hamburger-line line-2" />
-              <span className="hamburger-line line-3" />
-            </button>
-          </div>
+        <nav className="nav-links" aria-label="Primary navigation">
+          {NAV_LINKS.map((link) => (
+            <a key={link.href} href={link.href} className="nav-link">
+              {link.label}
+            </a>
+          ))}
         </nav>
 
-        {/* Mobile dropdown / drawer menu */}
-        <div className={`mobile-nav-drawer ${menuOpen ? 'open' : ''}`} aria-hidden={!menuOpen}>
-          <div className="mobile-nav-content shell">
-            <div className="mobile-nav-header-tag">
-              <span>// NAVIGATION</span>
-            </div>
-            <div className="mobile-nav-links">
-              <a href="#work" onClick={closeMenu} className="mobile-nav-item">
-                <span className="mobile-nav-num">01</span>
-                <span className="mobile-nav-label">Projects</span>
-                <Icon name="arrow" size={15} className="mobile-nav-arrow" />
-              </a>
-              <a href="#skills" onClick={closeMenu} className="mobile-nav-item">
-                <span className="mobile-nav-num">02</span>
-                <span className="mobile-nav-label">Skills</span>
-                <Icon name="arrow" size={15} className="mobile-nav-arrow" />
-              </a>
-              <a href="#about" onClick={closeMenu} className="mobile-nav-item">
-                <span className="mobile-nav-num">03</span>
-                <span className="mobile-nav-label">About</span>
-                <Icon name="arrow" size={15} className="mobile-nav-arrow" />
-              </a>
-              <a href="#contact" onClick={closeMenu} className="mobile-nav-item">
-                <span className="mobile-nav-num">04</span>
-                <span className="mobile-nav-label">Contact</span>
-                <Icon name="arrow" size={15} className="mobile-nav-arrow" />
-              </a>
+        <div className="nav-actions">
+          <div className="nav-counter-wrap">
+            <VisitorCounter counterKey={stats?.counterKey} label={stats?.label} />
+          </div>
+
+          <button
+            type="button"
+            className="nav-ai-btn"
+            onClick={onOpenAi}
+            aria-label="Open AI assistant"
+          >
+            <Icon name="spark" size={13} />
+            <span>Ask AI</span>
+          </button>
+
+          <button
+            type="button"
+            className="nav-icon-btn"
+            onClick={onToggleTheme}
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={isDark ? 'Light mode' : 'Dark mode'}
+          >
+            <Icon name={isDark ? 'sun' : 'moon'} size={15} />
+          </button>
+
+          <button
+            type="button"
+            className={`nav-mobile-btn ${menuOpen ? 'is-open' : ''}`}
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+          >
+            <Icon name={menuOpen ? 'close' : 'plus'} size={16} />
+          </button>
+        </div>
+      </div>
+
+      {menuOpen && (
+        <div className="mobile-drawer">
+          <div className="container mobile-drawer-inner">
+            <div className="mobile-drawer-links">
+              {NAV_LINKS.map((link, idx) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className="mobile-drawer-link"
+                  onClick={closeMenu}
+                >
+                  <span className="mono-dim">0{idx + 1}</span>
+                  <span>{link.label}</span>
+                  <Icon name="arrow" size={14} />
+                </a>
+              ))}
             </div>
 
-            <div className="mobile-nav-footer">
-              <div className="mobile-nav-status">
-                <span className="availability-dot" />
+            <div className="mobile-drawer-footer">
+              <div className="status-inline">
+                <span className="status-dot" />
                 <span>{location}</span>
               </div>
-              <a href={`mailto:${email}`} className="mobile-nav-email">
+              <a href={`mailto:${email}`} className="mono-link">
                 {email}
               </a>
             </div>
           </div>
         </div>
-      </header>
-
-      {/* Backdrop overlay */}
-      <div
-        className={`mobile-nav-backdrop ${menuOpen ? 'open' : ''}`}
-        onClick={closeMenu}
-        aria-hidden="true"
-      />
-    </>
+      )}
+    </header>
   )
 }

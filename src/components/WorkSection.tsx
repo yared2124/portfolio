@@ -178,28 +178,30 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ projects }) => {
                   </div>
 
                   <div className="project-actions">
-                    <a
-                      className="project-link-btn"
-                      href={project.liveUrl || '#'}
-                      target={project.liveUrl?.startsWith('http') ? '_blank' : undefined}
-                      rel={project.liveUrl?.startsWith('http') ? 'noreferrer' : undefined}
-                      aria-label={
-                        project.liveUrl?.includes('linkedin')
-                          ? `Watch ${project.title} video demo on LinkedIn`
-                          : `Visit live ${project.title}`
-                      }
-                      title={
-                        project.liveUrl?.includes('linkedin')
-                          ? 'Watch video demo on LinkedIn'
-                          : project.liveUrl?.includes('t.me')
-                            ? 'Launch Telegram Bot (@my_channel_vigil_bot)'
-                            : project.liveUrl?.startsWith('http')
-                              ? 'Visit live app'
-                              : `Explore ${project.title}`
-                      }
-                    >
-                      <Icon name="arrow" size={20} />
-                    </a>
+                    {project.liveUrl && (
+                      <a
+                        className="project-link-btn"
+                        href={project.liveUrl}
+                        target={project.liveUrl.startsWith('http') ? '_blank' : undefined}
+                        rel={project.liveUrl.startsWith('http') ? 'noreferrer' : undefined}
+                        aria-label={
+                          project.liveUrl.includes('linkedin')
+                            ? `Watch ${project.title} video demo on LinkedIn`
+                            : `Visit live ${project.title}`
+                        }
+                        title={
+                          project.liveUrl.includes('linkedin')
+                            ? 'Watch video demo on LinkedIn'
+                            : project.liveUrl.includes('t.me')
+                              ? 'Launch Telegram Bot (@my_channel_vigil_bot)'
+                              : project.liveUrl.startsWith('http')
+                                ? 'Visit live app'
+                                : `Explore ${project.title}`
+                        }
+                      >
+                        <Icon name="arrow" size={20} />
+                      </a>
+                    )}
 
                     {project.githubUrl && (
                       <a

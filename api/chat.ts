@@ -109,6 +109,14 @@ export default async function handler(req: Request): Promise<Response> {
       )
     }
 
+    const data = (await response.json()) as {
+      candidates?: Array<{
+        content?: {
+          parts?: Array<{ text?: string }>
+        }
+      }>
+    }
+
     const rawReply =
       data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ||
       "I'm here to answer any questions about my backend architecture, AI tools, or project builds."
@@ -121,9 +129,10 @@ export default async function handler(req: Request): Promise<Response> {
         'Cache-Control': 'no-store',
       },
     })
-  } catch (err: any) {
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Unknown error'
     return new Response(
-      JSON.stringify({ error: 'Server error', message: err?.message || 'Unknown error' }),
+      JSON.stringify({ error: 'Server error', message }),
       {
         status: 500,
         headers: { 'Content-Type': 'application/json' },

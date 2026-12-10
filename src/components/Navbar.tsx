@@ -5,6 +5,8 @@ import { VisitorCounter } from './VisitorCounter'
 interface NavbarProps {
   name?: string
   initials?: string
+  location?: string
+  email?: string
   isDark: boolean
   onToggleTheme: () => void
   stats?: {
@@ -15,6 +17,8 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({
   name = 'Yared Aregayehu',
+  location = 'Available for Remote work',
+  email = 'yaredbaby21@gmail.com',
   isDark,
   onToggleTheme,
   stats,
@@ -138,10 +142,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="mobile-nav-footer">
               <div className="mobile-nav-status">
                 <span className="availability-dot" />
-                <span>Available for Remote work</span>
+                <span>{location}</span>
               </div>
-              <a href="mailto:yaredbaby21@gmail.com" className="mobile-nav-email">
-                yaredbaby21@gmail.com
+              <a href={`mailto:${email}`} className="mobile-nav-email">
+                {email}
               </a>
             </div>
           </div>

@@ -48,6 +48,8 @@ export function App() {
       <Navbar
         name={profile.name}
         initials={profile.initials}
+        location={profile.location}
+        email={profile.email}
         isDark={isDark}
         onToggleTheme={() => setIsDark((prev) => !prev)}
         stats={stats}

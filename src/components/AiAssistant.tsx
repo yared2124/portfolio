@@ -70,6 +70,8 @@ export const AiAssistant: React.FC<AiAssistantProps> = ({
         reply = `My core toolkit comprises Node.js, Express, NestJS, Java, PostgreSQL, Redis, React, Next.js, Docker, and Gemini AI.`
       } else if (lower.includes('project') || lower.includes('work') || lower.includes('case')) {
         reply = `Check out VideoTrust AI, Backend Engineer Hub, Church Management ERP, promptHelper, and Channel Vigil Bot in the Work section!`
+      } else if (lower.includes('ai') || lower.includes('llm') || lower.includes('rag') || lower.includes('gemini')) {
+        reply = responses['why ai?'] || `I build applied AI tools combining deterministic backend systems with Gemini API and ChromaDB RAG pipelines.`
       } else if (lower.includes('who') || lower.includes('about')) {
         reply = `I'm ${name} — a software engineer building backend systems, applied AI tools, and full-stack applications.`
       } else {

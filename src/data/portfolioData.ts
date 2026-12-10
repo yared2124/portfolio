@@ -98,7 +98,7 @@ export const portfolioData: PortfolioData = {
     education: "Software Engineering Student at Injibara University",
     aboutStory: [
       "With 2+ years of engineering experience, I develop software with a terminal-first mindset on Arch Linux / Omarchy OS with the Hyprland tiling window manager. My core focus is architecting resilient backends, tuning relational and key-value databases, and integrating deterministic AI workflows.",
-      "My recent builds include promptHelper (AI prompt optimization platform), 'በህግ አምላክ' (Amharic legal assistant with FastAPI and ChromaDB RAG), PROPERTYMANAGER (RBAC-driven property platform), and omarchy-daily-focus (native desktop Linux utility).",
+      "My recent builds include VideoTrust AI (YouTube clickbait and bot detector with an MCP server), Backend Engineer Hub (93 multi-language distributed systems blueprints), Church Management ERP, AI-Native Prompt Architect (promptHelper), Channel Vigil Bot, and 'በህግ አምላክ' (Amharic legal assistant with FastAPI and ChromaDB RAG).",
       "I am currently executing a rigorous 90-day backend engineering mastery curriculum covering advanced Linux systems, network protocols, Docker, PostgreSQL tuning, Redis caching, Kafka, and Kubernetes."
     ],
     aboutStats: [
@@ -296,7 +296,6 @@ export const portfolioData: PortfolioData = {
       ],
       tags: ["Next.js", "TypeScript", "Tailwind CSS", "PostgreSQL", "Prisma", "Docker"],
       imageUrl: "/church-erp.png",
-      liveUrl: "https://github.com/yared2124/church-erp",
       githubUrl: "https://github.com/yared2124/church-erp",
     },
     {
@@ -345,13 +344,14 @@ export const portfolioData: PortfolioData = {
   aiResponses: {
     "who is yared?": "Yared Aregayehu is a Software Engineer with 2+ years of experience operating at the intersection of backend systems architecture, modern full-stack engineering, and applied AI tooling on a customized Arch Linux / Hyprland rig. He is an undergraduate software engineering student at Injibara University.",
     "what do you do?": "I architect scalable backend services with Node.js, Express, NestJS, and Java; design data layers with PostgreSQL, Redis, and Prisma; build frontends with React and Next.js; and develop applied AI tools with Gemini, ChromaDB, and RAG pipelines.",
-    "tell me about yourself": "I'm a software engineer with 2+ years of experience building terminal-first on Arch Linux, studying software engineering at Injibara University, executing a 90-day backend engineering mastery curriculum, and creating practical tools like promptHelper, 'በህግ አምላክ' (Amharic legal RAG), and PROPERTYMANAGER.",
+    "tell me about yourself": "I'm a software engineer with 2+ years of experience building terminal-first on Arch Linux, studying software engineering at Injibara University, executing a 90-day backend engineering mastery curriculum, and shipping tools like VideoTrust AI, Backend Engineer Hub, Church Management ERP, and promptHelper.",
+    "why ai?": "I focus on applied AI where deterministic backend systems meet LLMs—building practical tools like VideoTrust AI, promptHelper, and localized ChromaDB RAG pipelines that solve real problems with low latency and clear guardrails.",
     "what is your education?": "I am currently an undergraduate Software Engineering student at Injibara University, pairing deep academic engineering fundamentals with 2+ years of hands-on production system development.",
     "education": "Undergraduate Software Engineering student at Injibara University.",
     "are you available?": "Yes! Looking for fullstack, backend or AI roles (open for internships, full-time engineering, contract roles, and collaborative builds).",
     "what is your tech stack?": "Backend (Node.js, Express.js, NestJS, Java, PostgreSQL, MySQL, MongoDB, Redis, Prisma), Mobile (Flutter, React Native), Frontend (React, Next.js, TypeScript, Tailwind CSS), DevOps (Docker, Linux/Arch, VirtualBox, GitHub Actions), and AI (Gemini API, ChromaDB RAG).",
     "tell me about your environment": "I work on an HP EliteBook 840 G8 running Arch Linux / Omarchy OS with the Hyprland tiling window manager, using VS Code, Antigravity IDE, Docker, and terminal automation.",
     "tell me about prompthelper": "promptHelper is an AI-native prompt engineering and optimization platform built with Next.js, TypeScript, Tailwind CSS, and the Gemini API, deployed on Vercel (prompt-helper-sable.vercel.app).",
-    "tell me about your projects": "Key builds include promptHelper (AI prompt compiler), 'በህግ አምላክ' (Amharic legal assistant with FastAPI and ChromaDB RAG), PROPERTYMANAGER (RBAC property platform), omarchy-daily-focus (Hyprland desktop utility), and VideoTrust AI (YouTube integrity analyzer).",
+    "tell me about your projects": "Key builds include VideoTrust AI (YouTube clickbait and bot analyzer with MCP server), Backend Engineer Hub (distributed systems roadmap and 93 multi-language blueprints), Church Management ERP, AI-Native Prompt Architect (promptHelper), and Channel Vigil Bot.",
   },
 }
